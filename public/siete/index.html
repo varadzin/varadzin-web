@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Siete</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f5f6f8, #111417); --card: light-dark(#fff, #1a1f24);
+  --text: light-dark(#171b20, #eceff2); --muted: light-dark(#626b76, #98a2ad);
+  --line: light-dark(#e2e6ea, #2b3239); --cell: light-dark(#eef1f4, #242a31);
+  --miss: light-dark(#fbdcd7, #56241f); --miss-text: light-dark(#9c2214, #ffb8ad);
+  --warn: light-dark(#fcebc2, #4b3a12); --warn-text: light-dark(#6f4d00, #f7d27a);
+  --accent: light-dark(#1b5fc1, #86b6ff);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.45 system-ui, -apple-system, sans-serif; }
+main { max-width: 900px; margin: 0 auto; padding: 20px 12px 60px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+h1 { font-size: 26px; margin: 0; }
+h2 { font-size: 19px; margin: 32px 0 10px; }
+h3 { font-size: 16px; margin: 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  padding: 14px; margin-bottom: 12px; }
+.card-head { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.card-head span { white-space: nowrap; }
+.totals { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 16px 0; }
+.totals b { display: block; font-size: 28px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.tabs { display: flex; gap: 6px; margin: 20px 0 12px; }
+.tabs button { flex: 1; max-width: 200px; min-height: 44px; font: inherit; font-weight: 600; cursor: pointer;
+  color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+.tabs button[aria-pressed=true] { background: var(--text); color: var(--bg); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+th { font-size: 13px; font-weight: 600; color: var(--muted); }
+th:first-child { width: 72px; text-align: left; }
+td { padding: 0; height: 42px; text-align: center; border-radius: 7px; background: var(--cell);
+  font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+td a { color: inherit; text-decoration: none; }
+td a, td > span { display: flex; flex-direction: column; justify-content: center; min-height: 42px; }
+td a:hover { text-decoration: underline; }
+td small { font-size: 11px; font-weight: 600; line-height: 1.2; }
+td .people { color: var(--accent); }
+td.miss { background: var(--miss); color: var(--miss-text); }
+td.warn { background: var(--warn); color: var(--warn-text); }
+td.off { background: none; color: var(--muted); font-weight: 400; }
+.missing { margin: 0; padding: 0; list-style: none; }
+.missing li { padding: 8px 0; border-top: 1px solid var(--line); }
+.missing li:first-child { border: 0; padding-top: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 4px 0 14px; font-size: 13px; color: var(--muted); }
+.legend i { display: inline-block; width: 13px; height: 13px; border-radius: 4px; margin-right: 5px; vertical-align: -2px; }
+.accounts td { font-size: 13px; font-weight: 500; }
+details summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+.error { color: var(--miss-text); background: var(--miss); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+a { color: var(--accent); }
+@media (max-width: 480px) {
+  .card { padding: 12px 8px; } th { font-size: 12px; } th:first-child { width: 66px; font-size: 11.5px; }
+  td { font-size: 14px; } table { border-spacing: 2px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Siete</h1><span class="muted" id="updated" role="status">Načítavam…</span></header>
+  <div id="error" class="error" hidden></div>
+  <div id="content" hidden>
+    <div class="totals" id="totals"></div>
+    <p class="muted" id="freshness"></p>
+    <div class="tabs">
+      <button type="button" data-kind="short" aria-pressed="true">Shorts</button>
+      <button type="button" data-kind="dlhe" aria-pressed="false">Dlhé videá</button>
+    </div>
+    <h2>Čo chýba</h2>
+    <div class="card" id="missing"></div>
+    <h2>Videá</h2>
+    <div class="legend">
+      <span>Číslo = pozretia</span><span>💬 = komentáre</span><span>✓ = nahraté, bez čísla</span>
+      <span><i style="background:var(--miss)"></i>chýba</span>
+      <span><i style="background:var(--warn)"></i>nahraté, ale nie verejné</span>
+      <span>blok = účet zablokovaný</span><span>– = nemáme účet</span>
+    </div>
+    <div id="videos"></div>
+    <h2>Účty</h2>
+    <div class="card accounts" id="accounts"></div>
+  </div>
+</main>
+<script>
+'use strict';
+// Data is AES-GCM encrypted by nastroje/siete-dashboard.py. The key arrives once in the URL hash
+// (never sent to a server) and is then remembered by this browser.
+const DATA_URL = 'https://raw.githubusercontent.com/varadzin/varadzin-web/siete-data/data.json';
+const KEY_NAME = 'siete-key', REFRESH_MS = 5 * 60 * 1000, STALE_HOURS = 8;
+const LANG = { sk: 'Slovenčina', ro: 'Rumunčina', es: 'Španielčina', bg: 'Bulharčina',
+  uk: 'Ukrajinčina', pl: 'Poľština', hu: 'Maďarčina' };
+const STATE = { neverejne: 'len odkaz', sukromne: 'skryté', naplanovane: 'plán' };
+const $ = id => document.getElementById(id);
+const num = n => n.toLocaleString('sk-SK');
+let data = null, kind = 'short';
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function bytes(b64) {
+  const s = b64.replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+
+const fromLink = new URLSearchParams(location.hash.slice(1)).get('k');
+if (fromLink) {
+  localStorage.setItem(KEY_NAME, fromLink);
+  history.replaceState(null, '', location.pathname);
+}
+
+async function load() {
+  const key = localStorage.getItem(KEY_NAME);
+  if (!key) return fail('Otvor stránku cez svoj súkromný odkaz. Tento prehliadač si ho potom zapamätá.');
+  try {
+    const response = await fetch(`${DATA_URL}?t=${Math.floor(Date.now() / 60000)}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const box = await response.json();
+    let plain;
+    try {
+      const secret = await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']);
+      plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.nonce) }, secret, bytes(box.data));
+    } catch {
+      return fail('Kľúč v odkaze nesedí. Otvor stránku znova cez celý súkromný odkaz.');
+    }
+    data = JSON.parse(new TextDecoder().decode(plain));
+    $('error').hidden = true;
+    render();
+  } catch (e) {
+    fail(`Údaje sa nepodarilo načítať (${e.message}). Skúsim to znova o 5 minút.`);
+  }
+}
+
+function fail(text) {
+  $('error').textContent = text;
+  $('error').hidden = false;
+  if (!data) $('updated').textContent = '';
+}
+
+const postsFor = (net, lang, topic) =>
+  data.prispevky.filter(p => p.siet === net && p.jazyk === lang && p.tema === topic);
+const account = (net, lang) => data.ucty[net]?.[lang] ?? { stav: 'nema' };
+const sum = (posts, field) => posts.reduce((n, p) => n + (p[field] ?? 0), 0);
+
+/** missing | hidden | public | blocked | none */
+function status(net, lang, topic) {
+  const posts = postsFor(net, lang, topic), acc = account(net, lang);
+  if (acc.stav === 'nema') return 'none';
+  if (acc.stav === 'blokovany' && !posts.length) return 'blocked';
+  if (posts.some(p => p.stav === 'verejne')) return 'public';
+  return posts.length ? 'hidden' : 'missing';
+}
+
+function when(value) {
+  if (!value) return '';
+  const hasTime = value.length > 10;
+  return new Date(value).toLocaleString('sk-SK',
+    { day: 'numeric', month: 'numeric', ...(hasTime && { hour: '2-digit', minute: '2-digit' }) });
+}
+
+function cell(net, lang, topic) {
+  const state = status(net, lang, topic.id);
+  const td = el('td');
+  const label = `${net}, ${LANG[lang]}`;
+  if (state === 'missing' || state === 'blocked' || state === 'none') {
+    const optional = topic.archiv && state === 'missing';
+    td.className = state === 'missing' && !optional ? 'miss' : 'off';
+    const text = optional ? '–' : { missing: 'chýba', blocked: 'blok', none: '–' }[state];
+    td.append(el('span', {}, state === 'missing' && !optional ? el('small', {}, text) : text));
+    td.title = `${label}: ${{ missing: 'chýba', blocked: 'účet je zablokovaný', none: 'nemáme účet' }[state]}`;
+    return td;
+  }
+  // The public version is the main one; older hidden versions are only counted in the tooltip.
+  const all = postsFor(net, lang, topic.id);
+  const open = all.filter(p => p.stav === 'verejne');
+  const posts = open.length ? open : all;
+  const main = posts[0], comments = sum(posts, 'komentare');
+  const known = posts.some(p => p.zhliadnutia !== null);
+  const inner = el(main.url ? 'a' : 'span', main.url ? { href: main.url, target: '_blank', rel: 'noopener' } : {});
+  inner.append(known ? num(sum(posts, 'zhliadnutia')) : '✓');
+  if (state === 'hidden') { td.className = 'warn'; inner.append(el('small', {}, STATE[main.stav])); }
+  if (comments) inner.append(el('small', { className: 'people' }, `💬 ${comments}`));
+  td.title = [label, main.nazov, posts.length > 1 && `${posts.length} príspevky spolu`,
+    main.stav === 'naplanovane' && `vyjde ${when(main.datum)}`,
+    main.zmerane && `zmerané ${when(main.zmerane)}`,
+    main.odhad && 'video priradené podľa poradia',
+    all.length > posts.length && `+ ${all.length - posts.length} neverejné`].filter(Boolean).join('\n');
+  td.append(inner);
+  return td;
+}
+
+function headRow() {
+  return el('thead', {}, el('tr', {}, el('th', {}, ''),
+    ...data.jazyky.map(l => el('th', { scope: 'col', title: LANG[l] }, l.toUpperCase()))));
+}
+
+function videoCard(topic) {
+  const nets = data.siete[topic.typ];
+  const posts = data.prispevky.filter(p => p.tema === topic.id && p.stav === 'verejne');
+  const comments = sum(posts, 'komentare');
+  return el('section', { className: 'card' },
+    el('div', { className: 'card-head' }, el('h3', {}, topic.nazov),
+      el('span', { className: 'muted' }, `${num(sum(posts, 'zhliadnutia'))} pozretí${comments ? ` · 💬 ${comments}` : ''}`)),
+    el('table', {}, headRow(), el('tbody', {}, ...nets.map(net =>
+      el('tr', {}, el('th', { scope: 'row' }, net), ...data.jazyky.map(l => cell(net, l, topic)))))));
+}
+
+function renderMissing(topics) {
+  const items = data.jazyky.map(lang => {
+    const lines = data.siete[kind].flatMap(net => {
+      const names = s => topics.filter(t => status(net, lang, t.id) === s).map(t => t.nazov);
+      const missing = names('missing'), hidden = names('hidden');
+      const text = (list, note) => list.length === topics.length && topics.length > 1
+        ? `všetky (${list.length})${note}` : `${list.join(', ')}${note}`;
+      return [missing.length && [net, text(missing, '')],
+        hidden.length && [net, text(hidden, ' – nahraté, ale nie verejné')]].filter(Boolean);
+    });
+    return lines.length && el('li', {}, el('strong', {}, LANG[lang]),
+      ...lines.map(([net, text]) => el('div', {}, el('span', { className: 'muted' }, `${net}: `), text)));
+  }).filter(Boolean);
+  $('missing').replaceChildren(items.length
+    ? el('ul', { className: 'missing' }, ...items) : 'Nič, všetky jazyky sú nahraté.');
+}
+
+function renderVideos() {
+  const all = data.temy.filter(t => t.typ === kind);
+  const current = all.filter(t => !t.archiv), old = all.filter(t => t.archiv);
+  renderMissing(current);
+  const nodes = current.map(videoCard);
+  const loose = data.prispevky.filter(p => p.typ === kind && !p.tema);
+  if (loose.length) {
+    nodes.unshift(el('section', { className: 'card' }, el('h3', {}, 'Nové, ešte nezaradené'),
+      el('ul', {}, ...loose.map(p => el('li', {}, `${p.siet} ${p.jazyk.toUpperCase()}: `,
+        el('a', { href: p.url, target: '_blank', rel: 'noopener' }, p.nazov || p.url),
+        ` (${num(p.zhliadnutia ?? 0)})`)))));
+  }
+  if (old.length) nodes.push(el('details', {}, el('summary', {}, 'Staršie videá'), ...old.map(videoCard)));
+  $('videos').replaceChildren(...nodes);
+  document.querySelectorAll('.tabs button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.kind === kind)));
+}
+
+function renderAccounts() {
+  const nets = data.siete.short;
+  $('accounts').replaceChildren(el('table', {}, headRow(), el('tbody', {}, ...nets.map(net =>
+    el('tr', {}, el('th', { scope: 'row' }, net), ...data.jazyky.map(l => {
+      const a = account(net, l), url = a.url ?? profile(net, a.meno);
+      const text = { ok: 'OK', blokovany: 'blok', nema: 'nemáme' }[a.stav];
+      const td = el('td', { className: { ok: '', blokovany: 'miss', nema: 'off' }[a.stav],
+        title: [a.meno, a.poznamka, a.sledujuci !== undefined && `sledujúci: ${a.sledujuci}`].filter(Boolean).join('\n') });
+      td.append(url ? el('a', { href: url, target: '_blank', rel: 'noopener' }, text) : el('span', {}, text));
+      return td;
+    }))))));
+  const newest = nets.map(net => {
+    const dates = data.prispevky.filter(p => p.siet === net && p.zmerane).map(p => p.zmerane.slice(0, 10)).sort();
+    return dates.length ? `${net} ${when(dates.at(-1))}` : `${net} zatiaľ nemerané`;
+  });
+  $('freshness').textContent = `Pozretia naposledy zmerané: ${newest.join(', ')}. `
+    + 'Na YouTube sa komentáre od nášho kanála nepočítajú, na Facebooku môže byť v počte aj náš vlastný.';
+}
+
+function profile(net, name) {
+  if (!name) return null;
+  const base = { TikTok: 'https://www.tiktok.com/', X: 'https://x.com/', Instagram: 'https://www.instagram.com/' }[net];
+  return base ? base + (net === 'X' ? name.replace('@', '') : name) : null;
+}
+
+function render() {
+  const hours = (Date.now() - new Date(data.vytvorene)) / 3600000;
+  $('updated').textContent = `Aktualizované ${when(data.vytvorene)}`;
+  const open = data.prispevky.filter(p => p.stav === 'verejne');
+  const tile = (value, label) => el('div', {}, el('b', {}, num(value)), el('span', { className: 'muted' }, label));
+  $('totals').replaceChildren(
+    tile(sum(open, 'zhliadnutia'), 'pozretí spolu'),
+    tile(sum(open, 'komentare'), 'komentárov'),
+    tile(open.length, 'verejných príspevkov'));
+  if (hours > STALE_HOURS) fail(`Údaje sú staré ${Math.round(hours)} hodín. Mini asi nebeží.`);
+  else if (data.chyby.length) fail(`Nepodarilo sa zmerať, ukazujem posledný známy stav: ${data.chyby.join('; ')}`);
+  renderVideos();
+  renderAccounts();
+  $('content').hidden = false;
+}
+
+document.querySelector('.tabs').addEventListener('click', e => {
+  const next = e.target.closest('button')?.dataset.kind;
+  if (next && data) { kind = next; renderVideos(); }
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(load, REFRESH_MS);
+load();
+</script>
+</body>
+</html>
