@@ -265,10 +265,12 @@ function renderAccounts() {
     }))))));
   const newest = nets.map(net => {
     const dates = data.prispevky.filter(p => p.siet === net && p.zmerane).map(p => p.zmerane.slice(0, 10)).sort();
-    return dates.length ? `${net} ${when(dates.at(-1))}` : `${net} zatiaľ nemerané`;
+    if (!dates.length) return `${net} zatiaľ nemerané`;
+    const range = [...new Set([dates[0], dates.at(-1)])].map(when).join(' až ');
+    return `${net} ${range}`;
   });
-  $('freshness').textContent = `Pozretia naposledy zmerané: ${newest.join(', ')}. `
-    + 'Na YouTube sa komentáre od nášho kanála nepočítajú, na Facebooku môže byť v počte aj náš vlastný.';
+  $('freshness').textContent = `Pozretia naposledy zmerané: ${newest.join(', ')} `
+    + '– Na YouTube sa komentáre od nášho kanála nepočítajú, na Facebooku môže byť v počte aj náš vlastný.';
 }
 
 function profile(net, name) {
