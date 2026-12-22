@@ -1,6 +1,6 @@
 <h1>Privacy Policy – StillHere</h1>
 
-<p>Last updated: July 24, 2026</p>
+<p>Last updated: December 21, 2026</p>
 
 <p>This Privacy Policy explains how StillHere (&#8220;Service&#8221;) handles information when You use our application. Please read this Privacy Policy carefully. By using the Service, You agree to the practices described in this policy.</p>
 
@@ -18,7 +18,7 @@
 
 <ul>
 
-<li>Apple iCloud (CloudKit): used by devices that paired before version 2.0. Data is stored in StillHere&#8217;s database inside Apple&#8217;s iCloud infrastructure.</li>
+<li>Apple iCloud (CloudKit): used by devices that paired before version 2.0. Data is stored in StillHere&#8217;s database inside Apple&#8217;s iCloud infrastructure. With version 2.02 or later this data is copied to Google Firebase, see &#8220;Move from iCloud to Firebase&#8221; in Section 10.</li>
 
 <li>Google Firebase: used by devices that paired with version 2.0 or later. Data is stored in StillHere&#8217;s Firebase project (Cloud Firestore and Cloud Storage) hosted in Google&#8217;s Frankfurt, Germany region (europe-west3).</li>
 
@@ -60,9 +60,11 @@
 
 <ul>
 
-<li>Apple iCloud (CloudKit): stores and synchronizes data for devices paired before version 2.0. Apple&#8217;s privacy policy applies.</li>
+<li>Apple iCloud (CloudKit): stores and synchronizes data for devices paired before version 2.0, also after the move described in Section 10. Apple&#8217;s privacy policy applies.</li>
 
-<li>Google Firebase (Cloud Firestore, Cloud Storage, Anonymous Authentication, Cloud Messaging, Cloud Functions): stores and synchronizes data for devices paired with version 2.0 or later, and delivers the silent notifications that keep the two devices in step. Google&#8217;s privacy policy applies. Firebase Analytics is deliberately not used and is not included in the app.</li>
+<li>Google Firebase (Cloud Firestore, Cloud Storage, Anonymous Authentication, Cloud Messaging, Cloud Functions): stores and synchronizes data for devices paired with version 2.0 or later and for devices moved from iCloud, and delivers the silent notifications that keep the two devices in step. Google&#8217;s privacy policy applies. Firebase Analytics is deliberately not used and is not included in the app.</li>
+
+<li>PostHog (PostHog Inc.; data stored on PostHog&#8217;s EU servers in Frankfurt, Germany): anonymous usage statistics, for example which main screens are opened and which features are used (such as &#8220;check-in done&#8221; or &#8220;photo sent&#8221;), together with the app version, the app language, the device type and whether You use the Senior or the Family role. These statistics are tied only to a random identifier that the app generates; it is not linked to Your name, phone number, email, Apple ID, iCloud account or the Firebase account identifier. Names, phone numbers, photos, messages, check-in times and connection or invitation codes are never sent. Your IP address is not stored and is not used to work out Your location. There is no session recording, no advertising and no tracking across other apps or websites.</li>
 
 <li>Apple Push Notification Service (APNs): delivers check-in reminders and alerts to Your device. Notification tokens are managed by Apple; where Firebase is used, the token is also handled by Google Firebase Cloud Messaging so that it can address Your device.</li>
 
@@ -88,8 +90,6 @@
 
 <li>Browsing history</li>
 
-<li>Analytics or usage-tracking data</li>
-
 <li>Advertising identifiers</li>
 
 <li>Cookies or similar tracking technologies</li>
@@ -98,7 +98,7 @@
 
 </ul>
 
-<p>We do not use any advertising, ad-tracking, or analytics tools, and we do not track You across other companies&#8217; apps or websites. We do not sell Your data, and we do not use it to build a profile of You.</p>
+<p>We do not use any advertising or ad-tracking tools, the app does not access the advertising identifier (IDFA), and we do not track You across other companies&#8217; apps or websites. The only analytics are the anonymous usage statistics via PostHog described in Section 3. We do not sell Your data, and we do not use it to build a profile of You.</p>
 
 <hr/>
 
@@ -114,9 +114,11 @@
 
 <li>Legitimate interests (Art. 6(1)(f) GDPR): Where You add another person as an emergency contact, we process their name and phone number so that they can be reached in an emergency. Please only add people who would expect to be contacted on the Senior&#8217;s behalf.</li>
 
+<li>Legitimate interests (Art. 6(1)(f) GDPR): anonymous usage statistics (PostHog) so that we can see which features are used and where the app needs to improve. You can object to this at any time by contacting the Developer.</li>
+
 </ul>
 
-<p>The Developer is the data controller. The following act as data processors under their own terms: Apple Inc. (iCloud/CloudKit, APNs), Google Ireland Limited and Google LLC (Firebase), RevenueCat, Inc., and WishKit.</p>
+<p>The Developer is the data controller. The following act as data processors under their own terms: Apple Inc. (iCloud/CloudKit, APNs), Google Ireland Limited and Google LLC (Firebase), PostHog Inc. (usage statistics, stored in the EU), RevenueCat, Inc., and WishKit.</p>
 
 <p>Data stored in Firebase is held in Google&#8217;s Frankfurt, Germany region. Where a processor is based outside the European Economic Area, transfers are covered by that provider&#8217;s Standard Contractual Clauses and, where applicable, the EU-U.S. Data Privacy Framework.</p>
 
@@ -174,7 +176,11 @@
 
 <p>We may update this Privacy Policy if required (e.g., if we start using additional services). We will notify You of any significant changes within the app or via the App Store. We will provide at least 30 days&#8217; notice before any material changes take effect.</p>
 
-<p>Version 2.0 of the app introduced Google Firebase as the storage provider for newly paired devices. Devices that were already paired continue to use Apple iCloud (CloudKit) and their data was not moved.</p>
+<p>Version 2.0 of the app introduced Google Firebase as the storage provider for newly paired devices. Devices that were already paired continued to use Apple iCloud (CloudKit). Version 2.02 added the anonymous usage statistics via PostHog described in Section 3.</p>
+
+<p>Move from iCloud to Firebase: devices that paired before version 2.0 are moved to Google Firebase, so that all family members, including those with an Android phone, can be connected to the same Senior. The move happens after the Senior&#8217;s device is updated to version 2.02 or later. The device then copies the Senior&#8217;s profile, emergency contacts, check-in settings, last check-in and photos with their messages from iCloud to the Firebase database in Frankfurt, Germany. Your pairing stays as it is and You do not have to do anything.</p>
+
+<p>The data in iCloud is not deleted by the move and check-ins and settings keep being updated there, so that family members who have not updated the app still see them. If You do not want Your data to be moved, or want it deleted from either place, contact the Developer at the address in Section 11.</p>
 
 <hr/>
 
