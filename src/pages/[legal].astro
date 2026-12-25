@@ -18,7 +18,7 @@ if (body === undefined) {
 const hasOwnHeading = /<h1[\s>]/.test(body);
 ---
 
-<SiteLayout title={page.title} description={page.description}>
+<SiteLayout title={page.title} description={page.description} isHidden={page.isHidden}>
   <article class="wrap legal">
     {!hasOwnHeading && <h1>{page.title}</h1>}
     <Fragment set:html={body} />

@@ -6,9 +6,11 @@ import '../styles/site.css';
 interface Props {
   title: string;
   description: string;
+  /** Keeps the page out of search engines. */
+  isHidden?: boolean;
 }
 
-const { title, description } = Astro.props;
+const { title, description, isHidden = false } = Astro.props;
 const year = new Date().getFullYear();
 ---
 
@@ -16,6 +18,7 @@ const year = new Date().getFullYear();
 <html lang="en">
   <head>
     <Head title={title} description={description} />
+    {isHidden && <meta name="robots" content="noindex, nofollow" />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

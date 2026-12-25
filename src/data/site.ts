@@ -101,6 +101,8 @@ export interface LegalPage {
   description: string;
   /** Short label for the site footer; pages without one are not listed there. */
   footerLabel?: string;
+  /** Keeps the page out of search engines. */
+  isHidden?: boolean;
 }
 
 export const legalPages: LegalPage[] = [
@@ -136,6 +138,12 @@ export const legalPages: LegalPage[] = [
     title: 'Privacy Policy – Vitrio',
     description: 'How Vitrio handles your information.',
     footerLabel: 'Privacy: Vitrio',
+  },
+  {
+    slug: 'penazenka',
+    title: 'Penazenka',
+    description: 'Privacy and terms of a private app for personal use.',
+    isHidden: true,
   },
 ];
 
