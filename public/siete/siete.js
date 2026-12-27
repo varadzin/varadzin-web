@@ -240,7 +240,7 @@ function missing() {
     return own.length && el('section', { className: 'card' }, el('div', { className: 'bar' }, el('h2', {}, LANG[lang]),
       el('span', { className: 'muted' }, plural(own.length, 'video', 'videá', 'videí'))),
     own.map(i => el('div', { className: 'todo' }, logo(i.net), el('div', {}, model.names[i.topic],
-      el('span', { className: 'muted' }, `${i.net} · ${model.isAutomatic(i.net, lang) && model.hasVideo(i.net, lang, i.topic) ? 'zverejní sa samo' : 'treba ručne'}`)),
+      el('span', { className: 'muted' }, `${i.net} · ${how(i.net, lang, i.kind !== 'short' || model.hasVideo(i.net, lang, i.topic))}`)),
     i.kind === 'short' && el('button', { type: 'button', className: 'plain small', onclick: () => compose({ topic: i.topic, accounts: [i] }) }, 'Doplniť'))));
   }).filter(Boolean);
 }
@@ -263,9 +263,9 @@ function overview() {
     meters('Pozretia podľa jazyka', raw.data.jazyky.map(l => [LANG[l], views(p => p.jazyk === l)]))),
   el('section', { className: 'card' }, el('h2', {}, 'Účty'), model.accounts.filter(visible).map(a => {
     const info = model.account(a.net, a.lang), url = accountLink(a.net, a.lang);
-    const how = a.stav !== 'ok' ? 'zablokovaný' : model.isAutomatic(a.net, a.lang) ? 'zverejňuje sa samo' : 'treba ručne';
+    const way = a.stav !== 'ok' ? 'zablokovaný' : how(a.net, a.lang);
     return el('div', { className: 'todo' }, logo(a.net), el('div', {}, `${LANG[a.lang]} ${info.meno ?? ''}`,
-      el('span', { className: 'muted' }, [how, info.poznamka].filter(Boolean).join(' · '))),
+      el('span', { className: 'muted' }, [way, info.poznamka].filter(Boolean).join(' · '))),
     url && el('a', { href: url, target: '_blank', rel: 'noopener' }, 'Otvoriť'));
   }))];
 }
@@ -307,6 +307,10 @@ function details(event) {
 }
 
 const id = a => `${a.net}|${a.lang}`;
+const CHROME_HOURS = 6;
+/** How a video gets to this account. */
+const how = (net, lang, hasVideo = true) => !hasVideo ? 'video ešte nemáme' : !model.isAutomatic(net, lang) ? 'treba ručne'
+  : model.throughChrome(net, lang) ? 'zverejním cez Chrome' : 'zverejní sa samo';
 const local = d => ({ day: dayKey(d), clock: `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` });
 
 function compose({ topic, accounts = [], day, request, replaces }) {
@@ -359,7 +363,7 @@ function picker() {
       const taken = ['public', 'plan', 'hidden'].includes(model.status(a.net, lang, draft.topic));
       const only = model.topics.find(t => t.id === draft.topic)?.jazyky, foreign = Boolean(only && !only.includes(lang));
       const blocked = a.stav !== 'ok', on = draft.chosen.some(c => id(c) === id(a));
-      const why = foreign ? 'video v tomto jazyku nemáme' : blocked ? 'zablokovaný účet' : taken ? 'video tam už je alebo je naplánované' : model.isAutomatic(a.net, lang) ? 'zverejní sa samo' : 'treba ručne';
+      const why = foreign ? 'video v tomto jazyku nemáme' : blocked ? 'zablokovaný účet' : taken ? 'video tam už je alebo je naplánované' : how(a.net, lang, model.hasVideo(a.net, lang, draft.topic));
       return el('button', pressed(on, { disabled: Boolean(draft.request) || foreign || blocked || taken, title: `${who(a.net, lang)} – ${why}`, 'aria-label': `${who(a.net, lang)}, ${why}`,
         onclick: () => {
           draft.chosen = on ? draft.chosen.filter(c => id(c) !== id(a)) : [...draft.chosen, { net: a.net, lang }];
@@ -430,6 +434,8 @@ function drawComposer() {
     } })), active && counter,
     active && UNORIGINAL.includes(id(active)) && el('p', { className: 'warning' }, 'TikTok na tomto účte už označil rovnaké videá ako neoriginálne. Radšej daj iný strih.'),
     active && !ready(active) && byHand(active),
+    active && ready(active) && model.throughChrome(active.net, active.lang) && el('p', { className: 'muted' },
+      `Zverejní Claude na mini cez Chrome, kde je účet prihlásený. Trvá to asi 5 až 10 minút. Ak je Chrome zavretý, skúša to ešte ${CHROME_HOURS} hodín.`),
     automatic.length > 0 && el('div', { className: 'when' },
       el('label', { htmlFor: 'day' }, 'Deň', el('input', { id: 'day', type: 'date', value: draft.day, min: dayKey(new Date()),
         onchange: e => { draft.day = e.target.value; draft.touched = true; drawComposer(); } })),

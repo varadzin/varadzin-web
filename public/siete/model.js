@@ -27,7 +27,9 @@ export function createModel({ data, content, requests }) {
   const account = (net, lang) => data.ucty[net]?.[lang] ?? { stav: 'nema' };
   const stock = (topic, lang) => content.topics[topic]?.languages[lang];
   const record = (net, lang, topic) => stock(topic, lang)?.records[NETWORKS[net]];
-  const isAutomatic = (net, lang) => content.automatic[net]?.includes(lang) ?? false;
+  // Accounts without an API: the mini posts there through a signed-in Chrome.
+  const throughChrome = (net, lang) => content.browser?.[net]?.includes(lang) ?? false;
+  const isAutomatic = (net, lang) => (content.automatic[net]?.includes(lang) ?? false) || throughChrome(net, lang);
   const hasVideo = (net, lang, topic) => stock(topic, lang)?.video.includes(net) ?? false;
 
   const key = (net, lang, topic) => `${net}|${lang}|${topic}`;
@@ -106,7 +108,7 @@ export function createModel({ data, content, requests }) {
   const onDay = (net, lang, day) => events.filter(e => e.net === net && e.lang === lang && e.at
     && ['public', 'plan'].includes(e.state) && dayKey(e.at) === dayKey(day));
 
-  return { data, topics, names, account, accounts, events, status, missing, text, freeSlot, onDay, isAutomatic, hasVideo,
+  return { data, topics, names, account, accounts, events, status, missing, text, freeSlot, onDay, isAutomatic, throughChrome, hasVideo,
     of: (net, lang, topic) => byKey.get(key(net, lang, topic)) ?? [],
     uncertain: (net, lang, topic) => Boolean(record(net, lang, topic)?.neiste),
     title: (lang, topic) => stock(topic, lang)?.texts.title ?? '',
