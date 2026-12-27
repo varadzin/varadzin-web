@@ -25,7 +25,7 @@ export const ownApps: App[] = [
     summary:
       'A digital vault for scanning, storing and organising personal and business documents. ' +
       'Contracts, receipts, invoices and insurance papers stay on your device.',
-    chips: ['iPhone', '100% offline'],
+    chips: ['iPhone', 'Works offline', 'Optional iCloud sync'],
     links: [
       { label: 'Website', href: '/securedoc-scanner-vault/' },
       { label: 'App Store', href: 'https://apps.apple.com/us/app/securedoc-organizer-ai/id6748312274' },
@@ -62,7 +62,7 @@ export const ownApps: App[] = [
       'Job ads from Germany, Austria and Switzerland, translated into your language. ' +
       'Pay, housing and how much German the job really needs. Write about yourself in your own words ' +
       'and the app writes the German Lebenslauf.',
-    chips: ['iPhone', 'No account needed', '4 languages'],
+    chips: ['iPhone', 'No account needed', '8 languages'],
     links: [
       { label: 'Website', href: 'https://pracujemvnemecku.sk/appka' },
       { label: 'App Store', href: 'https://apps.apple.com/app/id6822067608' },
@@ -158,7 +158,7 @@ export const landingPages: LandingPage[] = [
   {
     slug: 'securedoc-scanner-vault',
     title: 'SecureDoc – Scanner & Vault',
-    description: 'Scan, store and organise documents in a secure vault that works 100% offline.',
+    description: 'Scan, store and organise documents in a secure vault that works offline, with optional iCloud sync.',
   },
   {
     slug: 'still-here-app',
