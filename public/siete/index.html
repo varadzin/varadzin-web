@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Siete</title>
 <link rel="icon" href="/favicon.svg">
-<link rel="stylesheet" href="siete.css">
+<link rel="stylesheet" href="siete.css?v=20261227b">
 </head>
 <body>
 <div id="login" class="login" hidden>
@@ -30,9 +30,10 @@
   </main>
 </div>
 <dialog id="composer" aria-labelledby="composer-title"></dialog>
+<!-- Browsers keep the files for hours: raise ?v= here and in siete.js with every change. -->
 <script type="module">
-import { start } from './siete.js';
-import { backend } from './backend.js';
+import { start } from './siete.js?v=20261227b';
+import { backend } from './backend.js?v=20261227b';
 start(backend);
 </script>
 </body>

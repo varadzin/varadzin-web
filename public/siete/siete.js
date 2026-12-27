@@ -1,5 +1,5 @@
-import { ICONS } from './icons.js';
-import { LANG, NETWORKS, TEXT_LIMITS, createModel, dayKey, sum, textLength } from './model.js';
+import { ICONS } from './icons.js?v=20261227b';
+import { LANG, NETWORKS, TEXT_LIMITS, createModel, dayKey, sum, textLength } from './model.js?v=20261227b';
 
 // MARK: - Helpers
 
